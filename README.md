@@ -2,6 +2,8 @@
 
 **SnowLauncher** is a lightweight, high-performance C# .NET Windows application designed to boost productivity for IT support engineers, system administrators, and ServiceNow users. It automatically detects ServiceNow ticket numbers and email addresses copied to your clipboard and presents an unobtrusive, floating quick-action dashboard near your taskbar.
 
+Give us a Star [![GitHub Stars](https://img.shields.io/github/stars/Dinesh6777/SnowLauncher?style=social)](https://github.com/Dinesh6777/SnowLauncher)
+
 ---
 
 ## Key Features
