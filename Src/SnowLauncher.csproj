@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\rocket.ico</ApplicationIcon>
+    <AssemblyName>SnowLauncher</AssemblyName>
+    <RootNamespace>SnowLauncher</RootNamespace>
+
+    <!-- Comprehensive Assembly Metadata for AV Verification -->
+    <Title>SnowLauncher ServiceNow Quick Launcher</Title>
+    <Company>ServiceNow Community Tools</Company>
+    <Product>SnowLauncher</Product>
+    <Description>ServiceNow Quick Launcher and Communication Helper Utility</Description>
+    <Copyright>Copyright © 2026 ServiceNow Community Tools. All rights reserved.</Copyright>
+    <Trademark>SnowLauncher</Trademark>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <Version>1.0.0</Version>
+
+    <!-- High Compression Single-File Bundling (~26MB) -->
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>partial</TrimMode>
+    <_SuppressWinFormsTrimError>true</_SuppressWinFormsTrimError>
+    <NoWarn>$(NoWarn);NETSDK1175;WFO0003</NoWarn>
+    <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
+    <IncludeNativeLibrariesForSingleFile>true</IncludeNativeLibrariesForSingleFile>
+    <IncludeAllContentForSelfExtract>false</IncludeAllContentForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+
+    <!-- Globalization & Unused Framework Feature Stripping -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <EventSourceSupport>false</EventSourceSupport>
+    <HttpActivityPropagationSupport>false</HttpActivityPropagationSupport>
+    <MetadataUpdaterSupport>false</MetadataUpdaterSupport>
+  </PropertyGroup>
+
+</Project>
