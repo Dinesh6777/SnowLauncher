@@ -10,7 +10,7 @@
     <AssemblyName>SnowLauncher</AssemblyName>
     <RootNamespace>SnowLauncher</RootNamespace>
 
-    <!-- Comprehensive Assembly Metadata for AV Verification -->
+    <!-- Comprehensive Assembly Metadata for Reputation & Verification -->
     <Title>SnowLauncher ServiceNow Quick Launcher</Title>
     <Company>ServiceNow Community Tools</Company>
     <Product>SnowLauncher</Product>
@@ -21,11 +21,12 @@
     <FileVersion>1.0.0.0</FileVersion>
     <Version>1.0.0</Version>
 
-    <!-- High Compression Single-File Bundling (~26MB) -->
+    <!-- Ultra-Small Single-File Bundling & Trimming Options -->
     <PublishSingleFile>true</PublishSingleFile>
     <SelfContained>true</SelfContained>
     <PublishTrimmed>true</PublishTrimmed>
     <TrimMode>partial</TrimMode>
+    <PublishReadyToRun>false</PublishReadyToRun>
     <_SuppressWinFormsTrimError>true</_SuppressWinFormsTrimError>
     <NoWarn>$(NoWarn);NETSDK1175;WFO0003</NoWarn>
     <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
@@ -33,11 +34,13 @@
     <IncludeAllContentForSelfExtract>false</IncludeAllContentForSelfExtract>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
 
-    <!-- Globalization & Unused Framework Feature Stripping -->
+    <!-- Feature Stripping & Framework Optimization -->
     <InvariantGlobalization>true</InvariantGlobalization>
     <EventSourceSupport>false</EventSourceSupport>
     <HttpActivityPropagationSupport>false</HttpActivityPropagationSupport>
     <MetadataUpdaterSupport>false</MetadataUpdaterSupport>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+    <DebuggerSupport>false</DebuggerSupport>
   </PropertyGroup>
 
 </Project>

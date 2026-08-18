@@ -51,10 +51,19 @@ namespace SnowLauncher
 
             try
             {
-                string exePath = Process.GetCurrentProcess().MainModule?.FileName ?? "";
-                if (!string.IsNullOrEmpty(exePath) && File.Exists(exePath))
+                string appDir = GetAppDirectory();
+                string icoPath = Path.Combine(appDir, "Assets", "rocket.ico");
+                if (File.Exists(icoPath))
                 {
-                    SystemTrayIcon.Icon = Icon.ExtractAssociatedIcon(exePath);
+                    SystemTrayIcon.Icon = new Icon(icoPath);
+                }
+                else
+                {
+                    string exePath = Process.GetCurrentProcess().MainModule?.FileName ?? "";
+                    if (!string.IsNullOrEmpty(exePath) && File.Exists(exePath))
+                    {
+                        SystemTrayIcon.Icon = Icon.ExtractAssociatedIcon(exePath);
+                    }
                 }
             }
             catch { }
@@ -65,7 +74,12 @@ namespace SnowLauncher
             }
 
             SystemTrayIcon.Visible = true;
-            SystemTrayIcon.ShowBalloonTip(3000, "SnowLauncher v1.0", $"Started running in System Tray. Sub-domain: {SubDomain}", ToolTipIcon.Info);
+
+            string balloonMsg = string.IsNullOrEmpty(SubDomain)
+                ? "Started running in System Tray."
+                : $"Started running in System Tray.\nSub-domain: {SubDomain}";
+
+            SystemTrayIcon.ShowBalloonTip(3000, "SnowLauncher v1.0", balloonMsg, ToolTipIcon.None);
 
             SystemTrayIcon.ContextMenuStrip = BuildContextMenu();
             SystemTrayIcon.DoubleClick += (s, e) => ShowDashboard(PopupMode.Ticket, "INC1234567");
@@ -115,6 +129,7 @@ namespace SnowLauncher
             var chromeMenu = new ToolStripMenuItem("Chrome Profile");
             var defaultChrome = new ToolStripMenuItem("Auto / Default Profile")
             {
+                Tag = "",
                 Checked = string.IsNullOrEmpty(SelectedChromeProfile)
             };
             defaultChrome.Click += (s, e) => { SelectedChromeProfile = ""; SaveIniSettings(); UpdateMenuCheckStates(menu); };
@@ -124,6 +139,7 @@ namespace SnowLauncher
             {
                 var pItem = new ToolStripMenuItem(p.DisplayName)
                 {
+                    Tag = p.DirectoryName,
                     Checked = SelectedChromeProfile == p.DirectoryName
                 };
                 string dirName = p.DirectoryName;
@@ -136,6 +152,7 @@ namespace SnowLauncher
             var edgeMenu = new ToolStripMenuItem("Edge Profile");
             var defaultEdge = new ToolStripMenuItem("Auto / Default Profile")
             {
+                Tag = "",
                 Checked = string.IsNullOrEmpty(SelectedEdgeProfile)
             };
             defaultEdge.Click += (s, e) => { SelectedEdgeProfile = ""; SaveIniSettings(); UpdateMenuCheckStates(menu); };
@@ -145,6 +162,7 @@ namespace SnowLauncher
             {
                 var pItem = new ToolStripMenuItem(p.DisplayName)
                 {
+                    Tag = p.DirectoryName,
                     Checked = SelectedEdgeProfile == p.DirectoryName
                 };
                 string dirName = p.DirectoryName;
@@ -222,29 +240,31 @@ namespace SnowLauncher
 
         private static void UpdateMenuCheckStates(ContextMenuStrip menu)
         {
-            if (menu.Items.Count > 5 && menu.Items[5] is ToolStripMenuItem chromeMenu)
+            foreach (ToolStripItem item in menu.Items)
             {
-                foreach (ToolStripItem item in chromeMenu.DropDownItems)
+                if (item is ToolStripMenuItem subMenu)
                 {
-                    if (item is ToolStripMenuItem menuItem && menuItem.Text != null)
+                    if (subMenu.Text == "Chrome Profile")
                     {
-                        if (menuItem.Text.StartsWith("Auto"))
-                            menuItem.Checked = string.IsNullOrEmpty(SelectedChromeProfile);
-                        else
-                            menuItem.Checked = SelectedChromeProfile != "" && menuItem.Text.Contains(SelectedChromeProfile);
+                        foreach (ToolStripItem child in subMenu.DropDownItems)
+                        {
+                            if (child is ToolStripMenuItem m)
+                            {
+                                string tag = m.Tag as string ?? "";
+                                m.Checked = (SelectedChromeProfile == tag);
+                            }
+                        }
                     }
-                }
-            }
-            if (menu.Items.Count > 6 && menu.Items[6] is ToolStripMenuItem edgeMenu)
-            {
-                foreach (ToolStripItem item in edgeMenu.DropDownItems)
-                {
-                    if (item is ToolStripMenuItem menuItem && menuItem.Text != null)
+                    else if (subMenu.Text == "Edge Profile")
                     {
-                        if (menuItem.Text.StartsWith("Auto"))
-                            menuItem.Checked = string.IsNullOrEmpty(SelectedEdgeProfile);
-                        else
-                            menuItem.Checked = SelectedEdgeProfile != "" && menuItem.Text.Contains(SelectedEdgeProfile);
+                        foreach (ToolStripItem child in subMenu.DropDownItems)
+                        {
+                            if (child is ToolStripMenuItem m)
+                            {
+                                string tag = m.Tag as string ?? "";
+                                m.Checked = (SelectedEdgeProfile == tag);
+                            }
+                        }
                     }
                 }
             }
@@ -611,39 +631,162 @@ namespace SnowLauncher
             var list = new List<ProfileInfo>();
             if (!Directory.Exists(userDataDir)) return list;
 
+            var localStateProfiles = ReadLocalStateProfiles(userDataDir);
+
             string defaultDir = Path.Combine(userDataDir, "Default");
             if (Directory.Exists(defaultDir))
             {
-                string name = ReadProfileName(defaultDir, "Default Profile");
+                string name = ReadProfileName(defaultDir, "Default", localStateProfiles);
                 list.Add(new ProfileInfo { DirectoryName = "Default", DisplayName = name });
             }
 
             foreach (var dir in Directory.GetDirectories(userDataDir, "Profile *"))
             {
                 string dirName = Path.GetFileName(dir);
-                string name = ReadProfileName(dir, dirName);
+                string name = ReadProfileName(dir, dirName, localStateProfiles);
                 list.Add(new ProfileInfo { DirectoryName = dirName, DisplayName = name });
             }
             return list;
         }
 
-        private static string ReadProfileName(string profileDir, string fallback)
+        private static Dictionary<string, (string Name, string Email)> ReadLocalStateProfiles(string userDataDir)
         {
-            string prefFile = Path.Combine(profileDir, "Preferences");
-            if (File.Exists(prefFile))
+            var result = new Dictionary<string, (string Name, string Email)>(StringComparer.OrdinalIgnoreCase);
+            string localStateFile = Path.Combine(userDataDir, "Local State");
+            if (!File.Exists(localStateFile)) return result;
+
+            try
             {
-                try
+                string json = File.ReadAllText(localStateFile);
+                int infoCacheIdx = json.IndexOf("\"info_cache\"", StringComparison.OrdinalIgnoreCase);
+                string searchJson = infoCacheIdx >= 0 ? json.Substring(infoCacheIdx) : json;
+
+                var dirMatches = Regex.Matches(searchJson, @"\""(Default|Profile\s*\d+)\""\s*:\s*\{");
+                foreach (Match m in dirMatches)
                 {
-                    string text = File.ReadAllText(prefFile);
-                    var match = Regex.Match(text, "\"name\"\\s*:\\s*\"([^\"]+)\"");
-                    if (match.Success)
+                    if (m.Success && m.Groups.Count >= 2)
                     {
-                        return $"{fallback} ({match.Groups[1].Value})";
+                        string dirName = m.Groups[1].Value;
+                        string block = ExtractJsonSubBlock(searchJson, dirName);
+                        if (!string.IsNullOrEmpty(block))
+                        {
+                            string name = "";
+                            string email = "";
+
+                            var nameMatch = Regex.Match(block, @"\""name\""\s*:\s*\""([^\""]+)\""");
+                            if (nameMatch.Success) name = nameMatch.Groups[1].Value;
+
+                            var emailMatch = Regex.Match(block, @"\""user_name\""\s*:\s*\""([^\""]+)\""");
+                            if (!emailMatch.Success)
+                            {
+                                emailMatch = Regex.Match(block, @"\""email\""\s*:\s*\""([^\""]+)\""");
+                            }
+                            if (!emailMatch.Success)
+                            {
+                                emailMatch = Regex.Match(block, @"\""edge_account_name\""\s*:\s*\""([^\""]+)\""");
+                            }
+                            if (emailMatch.Success) email = emailMatch.Groups[1].Value;
+
+                            if (!string.IsNullOrWhiteSpace(name) || !string.IsNullOrWhiteSpace(email))
+                            {
+                                result[dirName] = (name, email);
+                            }
+                        }
                     }
                 }
-                catch { }
             }
-            return fallback;
+            catch { }
+            return result;
+        }
+
+        private static string ExtractJsonSubBlock(string json, string key)
+        {
+            int keyIdx = json.IndexOf($"\"{key}\"", StringComparison.OrdinalIgnoreCase);
+            if (keyIdx < 0) return "";
+
+            int openBrace = json.IndexOf('{', keyIdx);
+            if (openBrace < 0) return "";
+
+            int depth = 0;
+            for (int i = openBrace; i < json.Length; i++)
+            {
+                if (json[i] == '{') depth++;
+                else if (json[i] == '}')
+                {
+                    depth--;
+                    if (depth == 0)
+                    {
+                        return json.Substring(openBrace, i - openBrace + 1);
+                    }
+                }
+            }
+            return "";
+        }
+
+        private static string ReadProfileName(string profileDir, string dirName, Dictionary<string, (string Name, string Email)> localStateProfiles)
+        {
+            string profName = "";
+            string email = "";
+
+            if (localStateProfiles.TryGetValue(dirName, out var info))
+            {
+                profName = info.Name;
+                email = info.Email;
+            }
+
+            if (string.IsNullOrWhiteSpace(profName) || string.IsNullOrWhiteSpace(email))
+            {
+                string prefFile = Path.Combine(profileDir, "Preferences");
+                if (File.Exists(prefFile))
+                {
+                    try
+                    {
+                        string text = File.ReadAllText(prefFile);
+                        
+                        if (string.IsNullOrWhiteSpace(profName))
+                        {
+                            var match = Regex.Match(text, @"\""profile\""\s*:\s*\{[^{}]*?\""name\""\s*:\s*\""([^\""]+)\""");
+                            if (!match.Success)
+                            {
+                                match = Regex.Match(text, @"\""edge\""\s*:\s*\{[^{}]*?\""profile_name\""\s*:\s*\""([^\""]+)\""");
+                            }
+                            if (!match.Success)
+                            {
+                                match = Regex.Match(text, @"\""name\""\s*:\s*\""([^\""]+)\""");
+                            }
+                            if (match.Success)
+                            {
+                                profName = match.Groups[1].Value;
+                            }
+                        }
+
+                        if (string.IsNullOrWhiteSpace(email))
+                        {
+                            var emailMatch = Regex.Match(text, @"\""user_name\""\s*:\s*\""([^\""]+)\""");
+                            if (!emailMatch.Success)
+                            {
+                                emailMatch = Regex.Match(text, @"\""email\""\s*:\s*\""([^\""]+)\""");
+                            }
+                            if (emailMatch.Success)
+                            {
+                                email = emailMatch.Groups[1].Value;
+                            }
+                        }
+                    }
+                    catch { }
+                }
+            }
+
+            string fallbackLabel = dirName.Equals("Default", StringComparison.OrdinalIgnoreCase) ? "Default" : dirName;
+
+            if (!string.IsNullOrWhiteSpace(profName) && 
+                !profName.Equals(dirName, StringComparison.OrdinalIgnoreCase) && 
+                !profName.Equals(fallbackLabel, StringComparison.OrdinalIgnoreCase))
+            {
+                return $"{profName} ({fallbackLabel})";
+            }
+
+            return fallbackLabel;
         }
     }
 

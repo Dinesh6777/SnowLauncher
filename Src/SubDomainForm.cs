@@ -40,23 +40,67 @@ namespace SnowLauncher
             this.ShowInTaskbar = true;
             this.BackColor = Color.FromArgb(28, 32, 42); // #1C202A VC++ Dark Theme
             this.DoubleBuffered = true;
-            this.Size = new Size(460, 330);
+            this.Size = new Size(380, 335);
 
             // 1. Header Panel
             Panel headerPanel = new Panel
             {
                 Location = new Point(0, 0),
-                Size = new Size(460, 36),
+                Size = new Size(380, 36),
                 BackColor = Color.FromArgb(36, 41, 54) // #242936
             };
             headerPanel.MouseDown += (s, e) => DragWindow();
 
+            // App Icon in Title Bar & Form Icon
+            Icon? rocketIcon = null;
+            try
+            {
+                string appDir = App.GetAppDirectory();
+                string icoPath = System.IO.Path.Combine(appDir, "Assets", "rocket.ico");
+                if (System.IO.File.Exists(icoPath))
+                {
+                    rocketIcon = new Icon(icoPath);
+                }
+                else
+                {
+                    string exePath = Process.GetCurrentProcess().MainModule?.FileName ?? "";
+                    if (!string.IsNullOrEmpty(exePath) && System.IO.File.Exists(exePath))
+                    {
+                        rocketIcon = Icon.ExtractAssociatedIcon(exePath);
+                    }
+                }
+            }
+            catch { }
+
+            if (rocketIcon != null)
+            {
+                this.Icon = rocketIcon;
+            }
+
+            PictureBox rocketPic = new PictureBox
+            {
+                Size = new Size(16, 16),
+                Location = new Point(10, 10),
+                SizeMode = PictureBoxSizeMode.StretchImage,
+                BackColor = Color.Transparent
+            };
+            if (rocketIcon != null)
+            {
+                rocketPic.Image = rocketIcon.ToBitmap();
+            }
+            else
+            {
+                rocketPic.Image = SystemIcons.Application.ToBitmap();
+            }
+            rocketPic.MouseDown += (s, e) => DragWindow();
+            headerPanel.Controls.Add(rocketPic);
+
             Label titleLabel = new Label
             {
-                Text = "SnowLauncher - Configure ServiceNow Sub-Domain",
+                Text = "SnowLauncher - ServiceNow Setup",
                 ForeColor = Color.FromArgb(97, 175, 239), // #61AFEF Blue
                 Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
-                Location = new Point(14, 8),
+                Location = new Point(32, 8),
                 AutoSize = true,
                 BackColor = Color.Transparent
             };
@@ -71,7 +115,7 @@ namespace SnowLauncher
                 BackColor = Color.Transparent,
                 FlatStyle = FlatStyle.Flat,
                 Size = new Size(26, 26),
-                Location = new Point(428, 5),
+                Location = new Point(348, 5),
                 Cursor = Cursors.Hand
             };
             closeBtn.FlatAppearance.BorderSize = 0;
@@ -89,11 +133,11 @@ namespace SnowLauncher
             // 2. Instruction Label
             Label lblInstruction = new Label
             {
-                Text = "Enter your company's ServiceNow sub-domain name:",
+                Text = "Enter your company's ServiceNow sub-domain:",
                 ForeColor = Color.FromArgb(220, 223, 228), // #DCDFE4
                 Font = new Font("Segoe UI", 9.5f, FontStyle.Regular),
-                Location = new Point(20, 48),
-                Size = new Size(420, 22),
+                Location = new Point(16, 48),
+                Size = new Size(348, 22),
                 TextAlign = ContentAlignment.MiddleLeft,
                 BackColor = Color.Transparent
             };
@@ -102,8 +146,8 @@ namespace SnowLauncher
             // 3. Input Textbox
             txtSubDomain = new TextBox
             {
-                Location = new Point(20, 74),
-                Size = new Size(420, 28),
+                Location = new Point(16, 74),
+                Size = new Size(348, 28),
                 Font = new Font("Segoe UI", 10.5f, FontStyle.Regular),
                 BackColor = Color.FromArgb(44, 50, 64),
                 ForeColor = Color.White,
@@ -116,8 +160,8 @@ namespace SnowLauncher
             // 4. Example Display RichTextBox (Highlighting Sub-Domain)
             rtbExample = new RichTextBox
             {
-                Location = new Point(20, 108),
-                Size = new Size(420, 66),
+                Location = new Point(16, 108),
+                Size = new Size(348, 66),
                 ReadOnly = true,
                 BorderStyle = BorderStyle.None,
                 BackColor = Color.FromArgb(28, 32, 42),
@@ -130,8 +174,8 @@ namespace SnowLauncher
             // 5. Live Preview Label
             lblLivePreview = new Label
             {
-                Location = new Point(20, 180),
-                Size = new Size(420, 40),
+                Location = new Point(16, 180),
+                Size = new Size(348, 40),
                 Font = new Font("Segoe UI", 9f, FontStyle.Italic),
                 ForeColor = Color.FromArgb(171, 178, 191),
                 BackColor = Color.FromArgb(36, 41, 54),
@@ -141,11 +185,11 @@ namespace SnowLauncher
             UpdateLivePreview();
 
             // 6. Action Buttons (Save & Cancel)
-            btnSave = CreateVCButton("Save Sub-Domain", new Point(200, 236), new Size(130, 36), true);
+            btnSave = CreateVCButton("Save Sub-Domain", new Point(110, 236), new Size(140, 36), true);
             btnSave.Click += BtnSave_Click;
             this.Controls.Add(btnSave);
 
-            btnCancel = CreateVCButton(isInitialStartup ? "Exit App" : "Cancel", new Point(340, 236), new Size(100, 36), false);
+            btnCancel = CreateVCButton(isInitialStartup ? "Exit App" : "Cancel", new Point(258, 236), new Size(106, 36), false);
             btnCancel.Click += (s, e) =>
             {
                 this.DialogResult = DialogResult.Cancel;

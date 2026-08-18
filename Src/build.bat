@@ -10,7 +10,7 @@ taskkill /F /IM SnowLauncher.exe >nul 2>&1
 
 if not exist publish mkdir publish
 
-echo Publishing compressed single-file executable...
+echo Publishing ultra-compact single-file executable...
 dotnet publish SnowLauncher.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:PublishTrimmed=true -p:TrimMode=partial -p:_SuppressWinFormsTrimError=true -p:IncludeNativeLibrariesForSingleFile=true -p:EnableCompressionInSingleFile=true -p:IncludeAllContentForSelfExtract=false -o publish /nologo
 
 rem Delete any stray PDBs
