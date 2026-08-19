@@ -17,6 +17,37 @@ Give us a Star [![GitHub Stars](https://img.shields.io/github/stars/Dinesh6777/S
 
 ---
 
+## How to Run
+
+### 1. Launching the Application
+- Double-click **`SnowLauncher.exe`**.
+- Upon first launch, a setup window will prompt you to enter your organization's **ServiceNow Sub-Domain** (e.g., enter `acme` for `https://acme.service-now.com`).
+- SnowLauncher will start and run quietly in your Windows **System Tray** (near the clock).
+
+### 2. Using Quick Ticket Navigation
+1. Copy any ServiceNow ticket number to your clipboard from any application (Teams, Edge, Outlook, Notepad, PDF, etc.):
+   - **Supported Formats**: `INC...`, `RITM...`, `REQ...`, `CHG...`, `CTASK...`, `SCTASK...`, `PRB...` (e.g., `INC1234567`).
+2. A quick-action dashboard popup will instantly appear at the bottom-right of your screen.
+3. Click:
+   - **Open INC1234567**: Opens the ticket directly in your default web browser.
+   - **Chrome**: Launches Chrome using your selected browser profile.
+   - **Edge**: Launches Microsoft Edge using your selected browser profile.
+
+### 3. Using Quick Comms (Email & Teams)
+1. Copy any email address (e.g., `user@company.com`) to your clipboard.
+2. The quick-action dashboard popup will appear:
+   - Click **Teams Chat** to start a Microsoft Teams conversation.
+   - Click **Outlook Email** to compose an Outlook email draft.
+
+### 4. System Tray Controls
+Right-click the **SnowLauncher** icon in your System Tray to access settings:
+- **ServiceNow Sub-Domain...**: Update your ServiceNow sub-domain at any time.
+- **Clipboard Monitoring Active**: Toggle automatic clipboard monitoring on/off.
+- **Run at Windows Startup (VDI & PC)**: Toggle auto-start when logging into Windows.
+- **Chrome Profile / Edge Profile**: Select your preferred browser profile for opening links.
+- **Test Ticket / Email Popup**: Preview popup behavior on demand.
+---
+
 ## Configuration (`SnowLauncher.ini`)
 
 SnowLauncher stores configuration settings in `SnowLauncher.ini` alongside the executable (or in `%APPDATA%\SnowLauncher\SnowLauncher.ini` if running from a read-only directory).
